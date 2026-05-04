@@ -1,0 +1,256 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Syne+Mono&family=Playfair+Display:ital,wght@0,700;0,900;1,400&display=swap');
+
+:root {
+  --bg:       #07090c;
+  --bg2:      #0b0f14;
+  --surface:  #0f1419;
+  --surface2: #141c24;
+  --border:   #1a2533;
+  --border2:  #243040;
+  --accent:   #00c8f0;
+  --accent2:  #ff5f2e;
+  --accent3:  #6fffa0;
+  --gold:     #f0c040;
+  --purple:   #a78bfa;
+  --text:     #e2eef5;
+  --muted:    #4e6a7d;
+  --muted2:   #7a9ab0;
+  --font-sans: 'Space Grotesk', sans-serif;
+  --font-mono: 'Syne Mono', monospace;
+  --font-serif: 'Playfair Display', serif;
+  --radius: 2px;
+  --nav-h: 72px;
+}
+
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: var(--nav-h);
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+}
+
+/* Grid bg */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(0,200,240,.018) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,200,240,.018) 1px, transparent 1px);
+  background-size: 60px 60px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Radial glow */
+body::after {
+  content: '';
+  position: fixed;
+  width: 800px;
+  height: 800px;
+  background: radial-gradient(circle, rgba(0,200,240,.035) 0%, transparent 70%);
+  top: -300px;
+  right: -200px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+section { position: relative; z-index: 1; }
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+/* ── Selection ── */
+::selection { background: rgba(0,200,240,.25); color: var(--text); }
+
+/* ── Links ── */
+a { color: inherit; text-decoration: none; }
+
+/* ── Utility ── */
+.mono { font-family: var(--font-mono); }
+.serif { font-family: var(--font-serif); }
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: .62rem;
+  color: var(--accent);
+  letter-spacing: .28em;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+  margin-bottom: .8rem;
+}
+.eyebrow::before {
+  content: '';
+  width: 20px;
+  height: 1px;
+  background: var(--accent);
+  flex-shrink: 0;
+}
+
+.section-title {
+  font-family: var(--font-serif);
+  font-size: clamp(2rem, 4vw, 3.2rem);
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: -.02em;
+  margin-bottom: .6rem;
+}
+.section-title em {
+  font-style: italic;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(226,238,245,.4);
+}
+
+.section-wrap {
+  padding: 6.5rem 4rem;
+}
+.section-wrap.alt {
+  background: var(--bg2);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+/* ── Buttons ── */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: .6rem;
+  background: var(--accent);
+  color: var(--bg);
+  padding: .85rem 2rem;
+  font-family: var(--font-sans);
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  border: none;
+  cursor: pointer;
+  box-shadow: 4px 4px 0 var(--accent2);
+  transition: transform .2s, box-shadow .2s;
+}
+.btn-primary:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 var(--accent2);
+}
+
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: .6rem;
+  background: transparent;
+  border: 1px solid var(--border2);
+  color: var(--muted2);
+  padding: .85rem 2rem;
+  font-family: var(--font-sans);
+  font-size: .72rem;
+  font-weight: 600;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color .25s, color .25s;
+}
+.btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ── PDF Viewer Modal ── */
+.doc-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.92);
+  z-index: 9000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  backdrop-filter: blur(16px);
+  animation: fadeIn .25s ease;
+}
+.doc-modal {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  width: 100%;
+  max-width: 860px;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.doc-modal-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.4rem;
+  background: var(--surface2);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.doc-modal-title {
+  font-family: var(--font-mono);
+  font-size: .72rem;
+  color: var(--accent);
+  letter-spacing: .1em;
+}
+.doc-modal-actions { display: flex; gap: .6rem; align-items: center; }
+.doc-modal-btn {
+  background: transparent;
+  border: 1px solid var(--border2);
+  color: var(--muted2);
+  padding: .4rem .9rem;
+  font-family: var(--font-mono);
+  font-size: .6rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  transition: border-color .2s, color .2s;
+}
+.doc-modal-btn:hover { border-color: var(--accent); color: var(--accent); }
+.doc-modal-btn.close:hover { border-color: var(--accent2); color: var(--accent2); }
+.doc-modal-body {
+  flex: 1;
+  overflow: auto;
+  background: #1a1a2e;
+}
+.doc-modal-body iframe {
+  width: 100%;
+  height: 100%;
+  min-height: 520px;
+  border: none;
+  display: block;
+}
+
+@keyframes fadeIn { from { opacity: 0 } to { opacity: 1 } }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(24px) } to { opacity: 1; transform: translateY(0) } }
+@keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1) } 50% { opacity: .4; transform: scale(.75) } }
+@keyframes scanLine { 0% { left: -100% } 100% { left: 100% } }
+@keyframes blink { 0%, 100% { opacity: 1 } 50% { opacity: 0 } }
+@keyframes float { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(-8px) } }
+@keyframes spin { to { transform: rotate(360deg) } }
+@keyframes codeFlow {
+  0%   { transform: translateY(-100%); opacity: 0 }
+  10%  { opacity: 1 }
+  90%  { opacity: 1 }
+  100% { transform: translateY(100%); opacity: 0 }
+}
+
+@media (max-width: 900px) {
+  .section-wrap, .section-wrap.alt { padding: 5rem 1.5rem; }
+}
+@media (max-width: 600px) {
+  .section-wrap, .section-wrap.alt { padding: 4rem 1rem; }
+}
