@@ -129,12 +129,6 @@ export default function Projects() {
         }}>
           <div className="eyebrow">What I've built</div>
           <h2 className="section-title">Live <em>Projects</em></h2>
-          <p style={{
-            fontFamily: 'var(--font-mono)', fontSize: '.72rem', color: 'var(--muted)',
-            marginTop: '.6rem',
-          }}>
-            {projects.length} projects · Add or update via <code style={{ color: 'var(--accent3)', background: 'var(--surface2)', padding: '.1rem .35rem' }}>src/data/projects.js</code>
-          </p>
         </div>
 
         <div style={{
