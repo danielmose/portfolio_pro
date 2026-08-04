@@ -1,7 +1,6 @@
 // ═══════════════════════════════════════════════
 //  PROJECTS.JS  —  Edit to add/update projects
 // ═══════════════════════════════════════════════
-
 export const projects = [
   {
     id: 1,
@@ -33,6 +32,14 @@ export const projects = [
     desc: "A smart financial management platform built for Kenyans. Manage your money, track expenses, and handle M-Pesa transactions seamlessly.",
     tech: ["HTML5", "CSS3", "JavaScript", "M-Pesa API"],
     demo: "https://pesayetu-ohy3.vercel.app",
+    featured: false,
+  },
+  {
+    id: 5,
+    title: "AgroSense — Agricultural Intelligence Platform",
+    desc: "AI-powered agricultural intelligence app delivering real-time farming insights, powered by Groq's AI models and Supabase for data management.",
+    tech: ["React", "Vite", "Groq", "Supabase"],
+    demo: "https://agrosense-phi.vercel.app",
     featured: false,
   },
 ];
