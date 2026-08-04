@@ -14,98 +14,104 @@ function useInView(threshold = 0.1) {
   return [ref, inView];
 }
 
-function ProjectCard({ project, index }) {
+function hexToRgb(hex) {
+  const h = hex.replace('#', '');
+  const bigint = parseInt(h, 16);
+  return `${(bigint >> 16) & 255}, ${(bigint >> 8) & 255}, ${bigint & 255}`;
+}
+
+function ProjectCircle({ project, index }) {
   const [ref, inView] = useInView(0.08);
   const [hov, setHov] = useState(false);
+  const rgb = hexToRgb(project.color);
 
   return (
-    <div ref={ref}
+    <div
+      ref={ref}
       onMouseEnter={() => setHov(true)}
       onMouseLeave={() => setHov(false)}
       style={{
-        background: 'var(--surface)',
-        border: `1px solid ${hov ? 'var(--accent)' : 'var(--border)'}`,
-        display: 'flex', flexDirection: 'column',
-        position: 'relative', overflow: 'hidden',
+        aspectRatio: '1 / 1',
+        borderRadius: '50%',
+        border: `2px dashed ${hov ? project.color : `rgba(${rgb}, 0.45)`}`,
+        background: `radial-gradient(circle at 50% 30%, rgba(${rgb}, ${hov ? 0.14 : 0.06}), transparent 70%)`,
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        textAlign: 'center',
+        padding: '2rem',
+        position: 'relative',
+        overflow: 'hidden',
+        cursor: project.demo ? 'pointer' : 'default',
         opacity: inView ? 1 : 0,
-        transform: inView ? 'translateY(0) scale(1)' : 'translateY(32px) scale(.97)',
-        transition: `opacity .55s ${index * .1}s, transform .55s ${index * .1}s, border-color .3s`,
+        transform: inView
+          ? 'translateY(0) scale(1)'
+          : 'translateY(28px) scale(.94)',
+        transition: `opacity .55s ${index * .08}s, transform .55s ${index * .08}s, border-color .3s, background .3s`,
+      }}
+      onClick={() => project.demo && window.open(project.demo, '_blank', 'noopener,noreferrer')}
+    >
+      {/* Category badge */}
+      <div style={{
+        display: 'flex', alignItems: 'center', gap: '.4rem',
+        fontFamily: 'var(--font-mono)', fontSize: '.58rem',
+        letterSpacing: '.08em', textTransform: 'uppercase',
+        padding: '.3rem .8rem', borderRadius: 999,
+        border: `1px solid rgba(${rgb}, 0.4)`,
+        background: `rgba(${rgb}, 0.1)`,
+        color: project.color,
+        marginBottom: '1rem',
+        transition: 'opacity .3s',
+        opacity: hov ? 0.7 : 1,
       }}>
-
-      {/* Featured badge */}
-      {project.featured && (
-        <div style={{
-          position: 'absolute', top: 12, right: 12,
-          fontFamily: 'var(--font-mono)', fontSize: '.52rem',
-          color: 'var(--gold)', background: 'rgba(240,192,64,.1)',
-          border: '1px solid rgba(240,192,64,.25)',
-          padding: '.18rem .6rem', letterSpacing: '.1em', textTransform: 'uppercase',
-        }}>★ Featured</div>
-      )}
-
-      {/* Top row */}
-      <div style={{ padding: '1.8rem 1.8rem 0', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-        <div style={{
-          fontFamily: 'var(--font-serif)', fontSize: '3.2rem', fontWeight: 900,
-          color: 'var(--border2)', lineHeight: 1, userSelect: 'none',
-        }}>
-          {String(index + 1).padStart(2, '0')}
-        </div>
-
-        {/* Links */}
-        <div style={{ display: 'flex', gap: '.6rem' }}>
-          {project.demo && (
-            <a href={project.demo} target="_blank" rel="noopener noreferrer" style={{
-              width: 34, height: 34, border: '1px solid var(--border2)',
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              color: 'var(--muted)', fontSize: '.8rem', textDecoration: 'none',
-              transition: 'border-color .2s, color .2s, background .2s',
-            }}
-              onMouseEnter={e => { e.currentTarget.style.borderColor = 'var(--accent)'; e.currentTarget.style.color = 'var(--accent)'; e.currentTarget.style.background = 'rgba(0,200,240,.07)'; }}
-              onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border2)'; e.currentTarget.style.color = 'var(--muted)'; e.currentTarget.style.background = 'transparent'; }}
-              title="Live Demo"
-            >
-              <i className="fa-solid fa-arrow-up-right-from-square" />
-            </a>
-          )}
-        </div>
+        <span style={{
+          width: 5, height: 5, borderRadius: '50%',
+          background: project.color, display: 'inline-block',
+        }} />
+        {project.category}
       </div>
 
-      {/* Body */}
-      <div style={{ padding: '1.2rem 1.8rem 1.8rem', flex: 1 }}>
+      {/* Title */}
+      <div style={{
+        fontFamily: 'var(--font-serif)', fontWeight: 800,
+        fontSize: hov ? '1.05rem' : '1.2rem',
+        color: 'var(--text)', lineHeight: 1.25,
+        maxWidth: '85%',
+        transition: 'font-size .3s',
+      }}>
+        {project.title}
+      </div>
+
+      {/* Description + demo button, revealed on hover */}
+      <div style={{
+        maxHeight: hov ? 220 : 0,
+        opacity: hov ? 1 : 0,
+        overflow: 'hidden',
+        transition: 'max-height .35s, opacity .3s',
+        marginTop: hov ? '.9rem' : 0,
+        display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '.9rem',
+      }}>
         <div style={{
-          fontFamily: 'var(--font-serif)', fontSize: '1.2rem', fontWeight: 700,
-          color: 'var(--text)', marginBottom: '.7rem', lineHeight: 1.25,
-        }}>
-          {project.title}
-        </div>
-        <div style={{
-          fontFamily: 'var(--font-mono)', fontSize: '.7rem',
-          lineHeight: 1.9, color: 'var(--muted)', marginBottom: '1.3rem',
+          fontFamily: 'var(--font-mono)', fontSize: '.62rem',
+          lineHeight: 1.7, color: 'var(--muted)', maxWidth: '80%',
         }}>
           {project.desc}
         </div>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '.4rem' }}>
-          {project.tech.map(t => (
-            <span key={t} style={{
-              fontFamily: 'var(--font-mono)', fontSize: '.56rem',
-              padding: '.2rem .55rem',
-              background: 'rgba(0,200,240,.07)',
-              border: '1px solid rgba(0,200,240,.18)',
-              color: 'var(--accent)',
-            }}>{t}</span>
-          ))}
-        </div>
-      </div>
 
-      {/* Animated bottom bar */}
-      <div style={{
-        height: 2,
-        background: 'linear-gradient(90deg, var(--accent), var(--accent2))',
-        transform: hov ? 'scaleX(1)' : 'scaleX(0)',
-        transformOrigin: 'left',
-        transition: 'transform .4s',
-      }} />
+        {project.demo && (
+          <span style={{
+            fontFamily: 'var(--font-mono)', fontSize: '.62rem',
+            letterSpacing: '.08em', textTransform: 'uppercase',
+            padding: '.5rem 1.1rem', borderRadius: 999,
+            border: `1px solid ${project.color}`,
+            color: project.color,
+            display: 'inline-flex', alignItems: 'center', gap: '.4rem',
+          }}>
+            Live Demo <i className="fa-solid fa-arrow-up-right-from-square" style={{ fontSize: '.55rem' }} />
+          </span>
+        )}
+      </div>
     </div>
   );
 }
@@ -116,7 +122,6 @@ export default function Projects() {
   return (
     <section id="projects">
       <div className="section-wrap alt">
-        {/* Header */}
         <div ref={hRef} style={{
           marginBottom: '3.5rem',
           opacity: hInView ? 1 : 0, transform: hInView ? 'translateY(0)' : 'translateY(20px)',
@@ -128,18 +133,17 @@ export default function Projects() {
             fontFamily: 'var(--font-mono)', fontSize: '.72rem', color: 'var(--muted)',
             marginTop: '.6rem',
           }}>
-            Add or update projects by editing <code style={{ color: 'var(--accent3)', background: 'var(--surface2)', padding: '.1rem .35rem' }}>src/data/projects.js</code>
+            {projects.length} projects · Add or update via <code style={{ color: 'var(--accent3)', background: 'var(--surface2)', padding: '.1rem .35rem' }}>src/data/projects.js</code>
           </p>
         </div>
 
-        {/* Grid */}
         <div style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fill, minmax(310px, 1fr))',
-          gap: '1.5rem',
+          gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
+          gap: '1.8rem',
         }}>
           {projects.map((p, i) => (
-            <ProjectCard key={p.id} project={p} index={i} />
+            <ProjectCircle key={p.id} project={p} index={i} />
           ))}
         </div>
       </div>
