@@ -14,75 +14,93 @@ function useInView(threshold = 0.15) {
   return [ref, inView];
 }
 
-function SkillPill({ label, delay }) {
-  const [ref, inView] = useInView(0.1);
-  return (
-    <span ref={ref} style={{
-      fontFamily: 'var(--font-mono)', fontSize: '.62rem',
-      padding: '.32rem .75rem',
-      background: 'var(--surface)',
-      border: '1px solid var(--border)',
-      color: 'var(--muted2)',
-      display: 'inline-block',
-      opacity: inView ? 1 : 0,
-      transform: inView ? 'translateY(0)' : 'translateY(10px)',
-      transition: `opacity .4s ${delay}s, transform .4s ${delay}s`,
-      cursor: 'default',
-    }}
-      onMouseEnter={e => {
-        e.currentTarget.style.color = 'var(--accent)';
-        e.currentTarget.style.borderColor = 'var(--accent)';
-        e.currentTarget.style.background = 'rgba(0,200,240,.06)';
-      }}
-      onMouseLeave={e => {
-        e.currentTarget.style.color = 'var(--muted2)';
-        e.currentTarget.style.borderColor = 'var(--border)';
-        e.currentTarget.style.background = 'var(--surface)';
-      }}
-    >
-      {label}
-    </span>
+// ── Orbit ──────────────────────────────
+function SkillsOrbit({ radius = 170, duration = 28 }) {
+  const orbitSkills = skillCategories.flatMap(cat =>
+    cat.skills.map(skill => ({ name: skill, color: cat.color }))
   );
-}
+  const count = orbitSkills.length;
 
-function SkillCard({ cat, index }) {
-  const [ref, inView] = useInView(0.1);
-  const [hov, setHov] = useState(false);
   return (
-    <div ref={ref}
-      onMouseEnter={() => setHov(true)}
-      onMouseLeave={() => setHov(false)}
-      style={{
+    <div style={{
+      position: 'relative',
+      width: radius * 2 + 140,
+      height: radius * 2 + 140,
+      margin: '0 auto 2rem',
+      maxWidth: '100%',
+    }}>
+      <div style={{
+        position: 'absolute', top: '50%', left: '50%',
+        transform: 'translate(-50%, -50%)',
+        width: 92, height: 92, borderRadius: '50%',
+        display: 'flex', alignItems: 'center', justifyContent: 'center',
         background: 'var(--bg)',
-        border: `1px solid ${hov ? cat.color : 'var(--border)'}`,
-        padding: '1.8rem',
-        opacity: inView ? 1 : 0,
-        transform: inView ? 'translateY(0)' : 'translateY(30px)',
-        transition: `opacity .55s ${index * .1}s, transform .55s ${index * .1}s, border-color .3s`,
+        border: '1px solid var(--accent)',
+        fontFamily: 'var(--font-mono)', fontSize: '.62rem',
+        color: 'var(--accent)', textAlign: 'center',
+        boxShadow: '0 0 30px rgba(0,200,240,.25)',
+        zIndex: 2,
       }}>
-      {/* Header */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '.8rem', marginBottom: '1.3rem' }}>
-        <div style={{
-          width: 36, height: 36,
-          background: `${cat.color}12`,
-          border: `1px solid ${cat.color}30`,
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          color: cat.color, fontSize: '.9rem', flexShrink: 0,
-        }}>
-          <i className={cat.icon} />
-        </div>
-        <span style={{
-          fontFamily: 'var(--font-mono)', fontSize: '.62rem', fontWeight: 700,
-          letterSpacing: '.2em', textTransform: 'uppercase', color: cat.color,
-        }}>{cat.label}</span>
+        Skills
       </div>
 
-      {/* Pills */}
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '.45rem' }}>
-        {cat.skills.map((s, i) => (
-          <SkillPill key={s} label={s} delay={index * .08 + i * .05} />
-        ))}
+      <div style={{
+        position: 'absolute', top: '50%', left: '50%',
+        transform: 'translate(-50%, -50%)',
+        width: radius * 2, height: radius * 2,
+        borderRadius: '50%',
+        border: '1px dashed var(--border2)',
+      }} />
+
+      <div style={{
+        position: 'absolute', top: '50%', left: '50%',
+        width: radius * 2, height: radius * 2,
+        transform: 'translate(-50%, -50%)',
+        animation: `orbit-spin ${duration}s linear infinite`,
+      }}>
+        {orbitSkills.map((skill, i) => {
+          const angle = (360 / count) * i;
+          return (
+            <div
+              key={skill.name + i}
+              style={{
+                position: 'absolute',
+                top: '50%', left: '50%',
+                width: 0, height: 0,
+                transform: `rotate(${angle}deg) translate(${radius}px)`,
+              }}
+            >
+              <div style={{ animation: `orbit-counter-spin ${duration}s linear infinite` }}>
+                <span style={{
+                  display: 'inline-block',
+                  padding: '.4rem .85rem',
+                  borderRadius: 999,
+                  fontFamily: 'var(--font-mono)', fontSize: '.66rem',
+                  whiteSpace: 'nowrap',
+                  background: 'var(--surface)',
+                  border: `1px solid ${skill.color}`,
+                  color: skill.color,
+                  transform: 'translate(-50%, -50%)',
+                  boxShadow: '0 0 12px rgba(0,0,0,.4)',
+                }}>
+                  {skill.name}
+                </span>
+              </div>
+            </div>
+          );
+        })}
       </div>
+
+      <style>{`
+        @keyframes orbit-spin {
+          from { transform: translate(-50%, -50%) rotate(0deg); }
+          to { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+        @keyframes orbit-counter-spin {
+          from { transform: rotate(0deg); }
+          to { transform: rotate(-360deg); }
+        }
+      `}</style>
     </div>
   );
 }
@@ -102,7 +120,6 @@ function CodeCard({ item, index }) {
       onMouseEnter={e => e.currentTarget.style.borderColor = 'var(--accent)'}
       onMouseLeave={e => e.currentTarget.style.borderColor = 'var(--border)'}
     >
-      {/* Window bar */}
       <div style={{
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
         padding: '.7rem 1.2rem',
@@ -122,7 +139,6 @@ function CodeCard({ item, index }) {
         }}>{item.badge}</span>
       </div>
 
-      {/* Code */}
       <pre style={{
         padding: '1.4rem', fontFamily: 'var(--font-mono)', fontSize: '.68rem',
         lineHeight: 1.85, color: 'var(--muted2)',
@@ -152,15 +168,7 @@ export default function Skills() {
             <h2 className="section-title">Skills &amp; <em>Technologies</em></h2>
           </div>
 
-          <div style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(255px, 1fr))',
-            gap: '1.2rem',
-          }}>
-            {skillCategories.map((cat, i) => (
-              <SkillCard key={cat.id} cat={cat} index={i} />
-            ))}
-          </div>
+          <SkillsOrbit />
         </div>
       </section>
 
